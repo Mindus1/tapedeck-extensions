@@ -19,7 +19,7 @@ import urllib.request
 from datetime import datetime
 
 RUMBLE = "https://rumble.com"
-AGENT = "Tapedeck-Rumble/1.0"
+AGENT = "Tapedeck-Rumble/1.1"
 PAUSE = 1  # seconds between two channels
 REFUSED = "Rumble refuses to answer for now (HTTP 403 or 429)"
 
@@ -38,11 +38,15 @@ def send(message):
         print(json.dumps(message), flush=True)
 
 
+def address(channel):
+    """A channel's page. Rumble redirects to its own spelling of the name."""
+    return f"{RUMBLE}/user/{channel.removeprefix('user.')}" if channel.startswith("user.") else f"{RUMBLE}/c/{channel}"
+
+
 def fetch(channel):
-    """The "Live" tab of a channel. Rumble redirects to its own spelling of the name."""
-    path = f"user/{channel.removeprefix('user.')}" if channel.startswith("user.") else f"c/{channel}"
+    """The "Live" tab of a channel's page."""
     headers = {"User-Agent": AGENT, "Accept-Encoding": "gzip"}
-    with urllib.request.urlopen(urllib.request.Request(f"{RUMBLE}/{path}/livestreams", headers=headers), timeout=15) as answer:
+    with urllib.request.urlopen(urllib.request.Request(f"{address(channel)}/livestreams", headers=headers), timeout=15) as answer:
         body = answer.read()
         return (gzip.decompress(body) if answer.headers["Content-Encoding"] == "gzip" else body).decode()
 
@@ -85,7 +89,7 @@ def state(page, recorded):
 def check(channel, recorded):
     """The state of one channel. Whatever goes wrong, it is "unknown": "offline" would end a recording."""
     try:
-        return state(fetch(channel), recorded)
+        return {"page": address(channel), **state(fetch(channel), recorded)}
     except urllib.error.HTTPError as error:
         if error.code in (404, 410):
             return {"state": "missing"}
