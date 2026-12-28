@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "rumble",
+  "prefix": "rumble",
+  "name": "Rumble",
+  "hosts": ["rumble.com"],
+  "qualities": ["best", "1080p", "720p", "360p", "worst"],
+  "about": {
+    "en": "Records the public live streams of Rumble's channels, without an account. Add a channel by the link to its page. Streams for Premium members and those with an age limit aren't recorded.",
+    "de": "Nimmt die öffentlichen Livestreams der Kanäle auf Rumble auf, ohne Konto. Füge einen Kanal über den Link zu seiner Seite hinzu. Streams für Premium-Mitglieder und solche mit Altersbeschränkung werden nicht aufgenommen."
+  },
+  "held": {
+    "premium": { "en": "For Premium members only", "de": "Nur für Premium-Mitglieder" },
+    "age": { "en": "Age-restricted", "de": "Mit Altersbeschränkung" }
+  }
+}
