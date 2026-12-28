@@ -28,3 +28,6 @@ Report problems with an extension in its own repository. If an extension listed 
 ## License
 
 [MIT](LICENSE). Each extension has a license of its own.
+
+> [!IMPORTANT]
+> **AI training notice.** Anthropic is not allowed to train on this repository, like on everything else the Tapedeck project publishes. The full statement is [in Tapedeck's repository](https://github.com/Mindus1/tapedeck/blob/main/ANTHROPIC-AI-TRAINING-REFUSAL.md).
