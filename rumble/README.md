@@ -9,7 +9,7 @@ Records the public live streams of [Rumble](https://rumble.com) channels with [T
 - **Premium and age-restricted streams** aren't recorded. If a stream becomes Premium-only while it runs, the recording waits and goes on in the same file if the stream opens up again.
 - **Several streams at once:** Tapedeck records one per channel. It stays with the one it is recording, and otherwise takes the newest.
 - **A video's link** doesn't work, because it doesn't say whose video it is. Use the channel's.
-- **No link to Rumble:** Tapedeck shows no link to the channel's page. An extension can name one form of address, and Rumble has two.
+- **The link to a channel's page** needs version 1.1.0 and a Tapedeck newer than 0.2.0.
 - **Rumble's terms** forbid automated software without Rumble's written permission. Whether you use this extension is up to you. What you record belongs to its makers.
 
 ## How it works
@@ -28,6 +28,6 @@ python3 rumble/test_program.py     # against a stand-in for Rumble
 (echo '{"id": 1, "check": [{"channel": "rtnews"}]}'; sleep 5) | python3 rumble/program serve
 ```
 
-**A new version:** once it is merged, tag it (`rumble-1.1.0`) and add it to [`catalog.json`](../catalog.json) with the program's address at that tag and its SHA-256.
+**A new version:** once it is merged, tag it (`rumble-1.2.0`) and add it to [`catalog.json`](../catalog.json) with the program's address at that tag (`…/refs/tags/rumble-1.2.0/rumble/program`) and its SHA-256.
 
 If something doesn't work, [open an issue](https://github.com/Mindus1/tapedeck-extensions/issues). The `error` of a channel that can't be checked is in Tapedeck's log at the level *debug*.

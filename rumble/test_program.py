@@ -102,7 +102,7 @@ class Serve(unittest.TestCase):
             "started_at": 1798477205,
             "capture": "https://rumble.com/live-hls-dvr/2/playlist.m3u8",
         }
-        about = {"name": "Anna & Bob", "picture": "https://cdn.example/anna.png?a=1&b=2"}
+        about = {"page": f"{program.RUMBLE}/c/anna", "name": "Anna & Bob", "picture": "https://cdn.example/anna.png?a=1&b=2"}
         self.assertEqual(lines, [{"channel": "anna", **about, "state": "live", "stream": stream}])
         self.assertIsNone(problem)
 
@@ -110,6 +110,7 @@ class Serve(unittest.TestCase):
         pages = {"/c/anna/livestreams": page(), "/user/anna/livestreams": page(video(1, 2))}
         lines, _ = self.check(pages, "anna", "user.anna")
         self.assertEqual([(line["channel"], line["state"]) for line in lines], [("anna", "offline"), ("user.anna", "live")])
+        self.assertEqual([line["page"].removeprefix(program.RUMBLE) for line in lines], ["/c/anna", "/user/anna"])
 
     def test_offline(self):
         self.assertEqual(self.one()["state"], "offline")
@@ -136,6 +137,7 @@ class Serve(unittest.TestCase):
     def test_no_channel(self):
         lines, problem = self.check({"/c/gone/livestreams": 410}, "never", "gone")
         self.assertEqual([line["state"] for line in lines], ["missing", "missing"])
+        self.assertFalse(any("page" in line for line in lines))
         self.assertIsNone(problem)
 
     def test_a_page_it_cannot_read_is_never_offline(self):
