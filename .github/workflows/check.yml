@@ -1,0 +1,28 @@
+# Checks that the catalog can be read and that every program it lists is there with the checksum it names.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every program has its checksum
+        run: |
+          jq --exit-status '(.name | type == "string") and (.extensions | type == "array")' catalog.json
+          jq --raw-output '.extensions[].versions[].files[] | "\(.sha256)  \(.url)"' catalog.json | while read -r sum url; do
+            case "$url" in https://*) ;; *) echo "not https: $url" && exit 1 ;; esac
+            curl --silent --show-error --fail --location --proto '=https' --max-filesize 104857600 --output program "$url"
+            echo "$sum  program" | sha256sum --check --quiet
+            echo "ok: $url"
+          done
