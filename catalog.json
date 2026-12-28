@@ -10,6 +10,46 @@
       "homepage": "https://github.com/Mindus1/tapedeck-extensions/tree/main/rumble",
       "versions": [
         {
+          "version": "1.1.0",
+          "manifest": {
+            "api": 1,
+            "id": "rumble",
+            "prefix": "rumble",
+            "name": "Rumble",
+            "hosts": [
+              "rumble.com"
+            ],
+            "qualities": [
+              "best",
+              "1080p",
+              "720p",
+              "360p",
+              "worst"
+            ],
+            "about": {
+              "en": "Records the public live streams of Rumble's channels, without an account. Add a channel by the link to its page. Streams for Premium members and those with an age limit aren't recorded.",
+              "de": "Nimmt die öffentlichen Livestreams der Kanäle auf Rumble auf, ohne Konto. Füge einen Kanal über den Link zu seiner Seite hinzu. Streams für Premium-Mitglieder und solche mit Altersbeschränkung werden nicht aufgenommen."
+            },
+            "held": {
+              "premium": {
+                "en": "For Premium members only",
+                "de": "Nur für Premium-Mitglieder"
+              },
+              "age": {
+                "en": "Age-restricted",
+                "de": "Mit Altersbeschränkung"
+              }
+            }
+          },
+          "files": {
+            "any": {
+              "url": "https://raw.githubusercontent.com/Mindus1/tapedeck-extensions/refs/tags/rumble-1.1.0/rumble/program",
+              "sha256": "7827b6442013ace5ba8fbae7c1044275aec71c62700f53dfbbd11d3f051cf1df"
+            }
+          },
+          "changes": "Channels link to their pages on Rumble. This needs a Tapedeck newer than 0.2.0; everything else works as before."
+        },
+        {
           "version": "1.0.0",
           "manifest": {
             "api": 1,
