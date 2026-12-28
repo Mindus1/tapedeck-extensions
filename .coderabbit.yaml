@@ -3,10 +3,6 @@
 reviews:
   # a description is its author's, and names no AI tool (CONTRIBUTING.md)
   high_level_summary: false
-  pre_merge_checks:
-    # it would ask for doc comments on 80 % of the functions
-    docstrings:
-      mode: "off"
   auto_review:
     ignore_usernames: ["dependabot[bot]"]
 knowledge_base:
