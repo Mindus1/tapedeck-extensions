@@ -9,6 +9,7 @@ import io
 import json
 import threading
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -158,6 +159,21 @@ class Serve(unittest.TestCase):
             self.assertEqual(Rumble.asked, ["/c/bob/livestreams"])
             self.assertIn("refuses", problem)
 
+    def test_a_videos_link_means_the_channel_it_is_from(self):
+        link = "https://rumble.com/v7kpbca-A-show...12pm.html?pri=x"
+        asked = f"/api/Media/oembed.json?{urllib.parse.urlencode({'url': f'{program.RUMBLE}/v7kpbca-a-show...12pm.html'})}"
+        for author, channel in {"https://rumble.com/c/RTNews": "rtnews", "https://rumble.com/user/PSBNews": "user.psbnews"}.items():
+            Rumble.pages = {asked: json.dumps({"author_url": author})}
+            self.assertEqual(program.resolve(link), channel)
+        Rumble.pages = {}
+        self.assertIsNone(program.resolve(link), "there is no such video")
+        # Rumble doesn't answer, so neither does the program: "no channel" would be wrong
+        Rumble.pages = {asked: 403}
+        with mock.patch("sys.stdout", io.StringIO()) as out, mock.patch("sys.stderr", io.StringIO()) as log:
+            program.answer_resolve({"id": 9, "resolve": link})
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("403", log.getvalue())
+
     def test_no_connection(self):
         with mock.patch.object(program, "RUMBLE", "http://127.0.0.1:1"):
             lines, _ = self.check({}, "anna")
@@ -175,7 +191,6 @@ class Resolve(unittest.TestCase):
             "rumble:user/PSBNews": "user.psbnews",
             "rumble:user.PSBNews": "user.psbnews",
             "https://rumble.com/c/c-669235": "c-669235",
-            "https://rumble.com/v7kpbca-a-show.html?e9s=src_v1": None,
             "https://rumble.com/category/news": None,
             "https://rumble.com/c/Jos%C3%A9": None,
             "https://rumble.com/": None,
