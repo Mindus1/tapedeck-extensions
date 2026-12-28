@@ -1,0 +1,33 @@
+# Rumble for Tapedeck
+
+Records the public live streams of [Rumble](https://rumble.com) channels with [Tapedeck](https://github.com/Mindus1/tapedeck). It needs no account and has no settings.
+
+**Install:** open *Settings › Extensions* in Tapedeck and install **Rumble**. Then press <kbd>Ctrl</kbd>+<kbd>K</kbd>, paste a channel's link, such as `https://rumble.com/c/…` or `https://rumble.com/user/…`, and record it.
+
+## Good to know
+
+- **Premium and age-restricted streams** aren't recorded. If a stream becomes Premium-only while it runs, the recording waits and goes on in the same file if the stream opens up again.
+- **Several streams at once:** Tapedeck records one per channel. It stays with the one it is recording, and otherwise takes the newest.
+- **A video's link** doesn't work, because it doesn't say whose video it is. Use the channel's.
+- **No link to Rumble:** Tapedeck shows no link to the channel's page. An extension can name one form of address, and Rumble has two.
+- **Rumble's terms** forbid automated software without Rumble's written permission. Whether you use this extension is up to you. What you record belongs to its makers.
+
+## How it works
+
+The extension is one Python file without dependencies, [`program`](program), and a [`manifest.json`](manifest.json). It is meant to be read: [Write an extension](https://github.com/Mindus1/tapedeck/blob/main/docs/extensions.md) explains the messages, and this is what they look like for a real service.
+
+**Checking.** Once per check it opens each channel's "Live" tab, one after the other with a second in between, and reads the JSON that Rumble puts into the page. If Rumble refuses, it stops asking until the next check. It opens no other pages, and none that Rumble's `robots.txt` excludes. If a page can't be read, the channel is `unknown`, never `offline`, so a change on Rumble's side ends no recording.
+
+**Recording.** Streamlink, which comes with Tapedeck, downloads the stream in the quality you chose, or the next lower one.
+
+## Working on it
+
+```bash
+python3 rumble/test_program.py     # against a stand-in for Rumble
+
+(echo '{"id": 1, "check": [{"channel": "rtnews"}]}'; sleep 5) | python3 rumble/program serve
+```
+
+**A new version:** once it is merged, tag it (`rumble-1.1.0`) and add it to [`catalog.json`](../catalog.json) with the program's address at that tag and its SHA-256.
+
+If something doesn't work, [open an issue](https://github.com/Mindus1/tapedeck-extensions/issues). The `error` of a channel that can't be checked is in Tapedeck's log at the level *debug*.

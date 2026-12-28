@@ -1,4 +1,5 @@
-# Checks that the catalog can be read and that every program it lists is there with the checksum it names.
+# Checks that the catalog can be read and that every program it lists is there with the checksum it names, and tests Tapedeck's own
+# extensions.
 name: Check
 
 on:
@@ -17,6 +18,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Rumble
+        run: python3 rumble/test_program.py
       - name: Every program has its checksum
         run: |
           jq --exit-status '(.name | type == "string") and (.extensions | type == "array")' catalog.json
