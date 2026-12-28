@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rumble for Tapedeck. https://github.com/Mindus1/tapedeck/blob/main/docs/extensions.md explains every message.
 
-Everything it needs is on the "Live" tab of a channel's page, where Rumble has its videos as JSON. A channel at
-rumble.com/c/RTNews is `rtnews` here, a user at rumble.com/user/PSBNews `user.psbnews`: the two can share a name.
+What it needs is on the "Live" tab of a channel's page, where Rumble has its videos as JSON. Only a video's pasted link takes
+another address, which tells whose video it is. A channel at rumble.com/c/RTNews is `rtnews` here, a user at
+rumble.com/user/PSBNews `user.psbnews`: the two can share a name.
 """
 
 import gzip
@@ -19,7 +20,7 @@ import urllib.request
 from datetime import datetime
 
 RUMBLE = "https://rumble.com"
-AGENT = "Tapedeck-Rumble/1.1"
+AGENT = "Tapedeck-Rumble/1.2"
 PAUSE = 1  # seconds between two channels
 REFUSED = "Rumble refuses to answer for now (HTTP 403 or 429)"
 
@@ -43,10 +44,9 @@ def address(channel):
     return f"{RUMBLE}/user/{channel.removeprefix('user.')}" if channel.startswith("user.") else f"{RUMBLE}/c/{channel}"
 
 
-def fetch(channel):
-    """The "Live" tab of a channel's page."""
+def fetch(url):
     headers = {"User-Agent": AGENT, "Accept-Encoding": "gzip"}
-    with urllib.request.urlopen(urllib.request.Request(f"{address(channel)}/livestreams", headers=headers), timeout=15) as answer:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15) as answer:
         body = answer.read()
         return (gzip.decompress(body) if answer.headers["Content-Encoding"] == "gzip" else body).decode()
 
@@ -89,7 +89,7 @@ def state(page, recorded):
 def check(channel, recorded):
     """The state of one channel. Whatever goes wrong, it is "unknown": "offline" would end a recording."""
     try:
-        return {"page": address(channel), **state(fetch(channel), recorded)}
+        return {"page": address(channel), **state(fetch(f"{address(channel)}/livestreams"), recorded)}
     except urllib.error.HTTPError as error:
         if error.code in (404, 410):
             return {"state": "missing"}
@@ -116,8 +116,18 @@ def check_all(request):
     send({"id": request["id"], "done": True, "problem": errors[-1] if errors and all(errors) else None})
 
 
+def author(video):
+    """The page of the channel a video is from, by Rumble's oEmbed: what sites ask that show a pasted link's video."""
+    try:
+        return json.loads(fetch(f"{RUMBLE}/api/Media/oembed.json?{urllib.parse.urlencode({'url': f'{RUMBLE}/{video}'})}"))["author_url"]
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
 def resolve(text):
-    """The channel that a link or a typed key means. A video's link doesn't tell whose it is."""
+    """The channel that a link or a typed key means."""
     text = text.strip().lower()
     if text.startswith("rumble:"):
         path = text.removeprefix("rumble:")
@@ -126,9 +136,20 @@ def resolve(text):
     parts = path.strip("/").split("/")
     kind = parts.pop(0) if parts[0] in ("c", "user") and len(parts) > 1 else None
     name = parts[0]
-    if not re.fullmatch(r"[a-z0-9_.-]+", name) or name.endswith(".html") or (not kind and len(parts) > 1):
+    if not re.fullmatch(r"[a-z0-9_.-]+", name) or (not kind and len(parts) > 1):
         return None
+    if name.endswith(".html"):
+        page = author(name)
+        return page and resolve(page)
     return f"user.{name}" if kind == "user" else name
+
+
+def answer_resolve(request):
+    """Answers a resolve, unless Rumble doesn't: Tapedeck then says that there was no answer, not that there is no channel."""
+    try:
+        send({"id": request["id"], "channel": resolve(request["resolve"])})
+    except OSError as error:
+        print(f"Rumble doesn't tell whose video this is: {error}", file=sys.stderr)
 
 
 def serve():
@@ -139,7 +160,7 @@ def serve():
             # in the background: someone may be waiting for an "urgent" one while many channels are checked
             threading.Thread(target=check_all, args=(request,), daemon=True).start()
         elif "resolve" in request:
-            send({"id": request["id"], "channel": resolve(request["resolve"])})
+            threading.Thread(target=answer_resolve, args=(request,), daemon=True).start()
 
 
 def quality(name):
