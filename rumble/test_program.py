@@ -59,15 +59,20 @@ class Rumble(http.server.BaseHTTPRequestHandler):
         self.send_response(301 if moved else found if isinstance(found, int) else 200)
         if moved:
             self.send_header("Location", found)
-        self.send_header("Content-Encoding", "gzip")
+        body = str(found).encode()
+        if "gzip" in self.headers["Accept-Encoding"]:
+            self.send_header("Content-Encoding", "gzip")
+            body = gzip.compress(body)
         self.end_headers()
-        self.wfile.write(gzip.compress(str(found).encode()))
+        self.wfile.write(body)
 
     def log_message(self, *_):
         pass
 
 
-class Serve(unittest.TestCase):
+class Program(unittest.TestCase):
+    """The program with the stand-in for Rumble."""
+
     def setUp(self):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Rumble)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -79,6 +84,8 @@ class Serve(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
+
+class Serve(Program):
     def check(self, pages, *asked):
         """What the program says to a check: a line for each channel, and the problem in the last one."""
         Rumble.pages = pages
@@ -102,6 +109,7 @@ class Serve(unittest.TestCase):
             "viewers": 488,
             "started_at": 1798477205,
             "capture": "https://rumble.com/live-hls-dvr/2/playlist.m3u8",
+            "chat": "2",
         }
         about = {"page": f"{program.RUMBLE}/c/anna", "name": "Anna & Bob", "picture": "https://cdn.example/anna.png?a=1&b=2"}
         self.assertEqual(lines, [{"channel": "anna", **about, "state": "live", "stream": stream}])
@@ -178,6 +186,60 @@ class Serve(unittest.TestCase):
         with mock.patch.object(program, "RUMBLE", "http://127.0.0.1:1"):
             lines, _ = self.check({}, "anna")
         self.assertEqual((lines[0]["state"], lines[0]["reached"]), ("unknown", False))
+
+
+class Chat(Program):
+    def written(self, *lines):
+        """The messages the program finds in what the chat's server sends."""
+        emotes = [{"emotes": [{"name": "r+usa", "file": "https://cdn.example/usa.png"}]}, {"emotes": []}]
+        about = {"user": {"chat": {"endpoint": f"{program.RUMBLE}/chat/api"}}, "data": {"items": emotes}}
+        Rumble.pages = {"/service.php?name=emote.list&chat_id=7&api=7": json.dumps(about)}
+        Rumble.pages["/chat/api/chat/7/stream"] = "".join(f"{line}\n\n" for line in lines)
+        return list(program.written("7"))
+
+    def part(self, kind="messages", **data):
+        return f"data:{json.dumps({'type': kind, 'data': data})}"
+
+    def message(self, text, user="1", **more):
+        return {"id": "9", "time": "2026-12-28T17:00:05+00:00", "user_id": user, "text": text, "type": "regular", **more}
+
+    def test_messages_with_who_wrote_them(self):
+        mia = {"id": "1", "username": "Mia", "color": "#e58a1f", "badges": ["whale-blue", "moderator", "recurring_subscription"]}
+        found = self.written(
+            ":",
+            self.part("init", messages=[self.message("first :r+usa: :r+other:")], users=[mia], channels=[]),
+            ": -1",
+            # known from before, and as the channel they write as
+            self.part(messages=[self.message("second")], users=[]),
+            self.part(messages=[self.message("third", channel_id=5)], users=[], channels=[{"id": "5", "username": "Mia's show"}]),
+            self.part(messages=[self.message("paid", rant={"price_cents": 250, "duration": 120})]),
+        )
+        first = {
+            "sent_at": 1798477205,
+            "user": "Mia",
+            "text": "first :r+usa: :r+other:",
+            "color": "#e58a1f",
+            "badges": ["moderator", "subscriber"],
+            "emoji": {":r+usa:": "https://cdn.example/usa.png"},
+            "amount": None,
+        }
+        self.assertEqual(found[0], first)
+        rest = [("Mia", "second", None), ("Mia's show", "third", None), ("Mia", "paid", "$2.50")]
+        self.assertEqual([(line["user"], line["text"], line["amount"]) for line in found[1:]], rest)
+
+    def test_what_is_no_message_is_left_out(self):
+        others = [self.part("delete_messages", message_ids=["9"]), self.part("pin_message", message=self.message("x")), "data:{}"]
+        self.assertEqual(self.written(*others), [])
+        self.assertEqual([line["user"] for line in self.written(self.part(messages=[self.message("who?")]))], [None])
+
+    def test_a_chat_that_stays_quiet_ends(self):
+        late = self.part(messages=[self.message("late")])
+        self.assertEqual(len(self.written(": -1", late)), 1)
+        with mock.patch.object(program, "QUIET", -1):
+            self.assertEqual(self.written(": -1", late), [])
+
+    def test_badges_are_ones_tapedeck_knows(self):
+        self.assertLessEqual(set(program.BADGES.values()), {"broadcaster", "moderator", "vip", "subscriber", "member", "founder", "verified"})
 
 
 class Resolve(unittest.TestCase):

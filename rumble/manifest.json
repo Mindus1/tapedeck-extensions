@@ -8,10 +8,11 @@
     "color": "#85c742"
   },
   "hosts": ["rumble.com"],
+  "chat": true,
   "qualities": ["best", "1080p", "720p", "360p", "worst"],
   "about": {
-    "en": "Records the public live streams of Rumble's channels, without an account. Add a channel by the link to its page or to one of its videos. Streams for Premium members and those with an age limit aren't recorded.",
-    "de": "Nimmt die öffentlichen Livestreams der Kanäle auf Rumble auf, ohne Konto. Füge einen Kanal über den Link zu seiner Seite oder zu einem seiner Videos hinzu. Streams für Premium-Mitglieder und solche mit Altersbeschränkung werden nicht aufgenommen."
+    "en": "Records the public live streams of Rumble's channels with their chat, without an account. Add a channel by the link to its page or to one of its videos. Streams for Premium members and those with an age limit aren't recorded.",
+    "de": "Nimmt die öffentlichen Livestreams der Kanäle auf Rumble samt Chat auf, ohne Konto. Füge einen Kanal über den Link zu seiner Seite oder zu einem seiner Videos hinzu. Streams für Premium-Mitglieder und solche mit Altersbeschränkung werden nicht aufgenommen."
   },
   "held": {
     "premium": { "en": "For Premium members only", "de": "Nur für Premium-Mitglieder" },

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Rumble for Tapedeck. https://github.com/Mindus1/tapedeck/blob/main/docs/extensions.md explains every message.
 
-What it needs is on the "Live" tab of a channel's page, where Rumble has its videos as JSON. Only a video's pasted link takes
-another address, which tells whose video it is. A channel at rumble.com/c/RTNews is `rtnews` here, a user at
-rumble.com/user/PSBNews `user.psbnews`: the two can share a name.
+What it needs is on the "Live" tab of a channel's page, where Rumble has its videos as JSON. A video's pasted link takes
+another address, which tells whose video it is, and the chat has a server of its own. A channel at rumble.com/c/RTNews is
+`rtnews` here, a user at rumble.com/user/PSBNews `user.psbnews`: the two can share a name.
 """
 
 import gzip
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -20,7 +21,7 @@ import urllib.request
 from datetime import datetime
 
 RUMBLE = "https://rumble.com"
-AGENT = "Tapedeck-Rumble/1.2"
+AGENT = "Tapedeck-Rumble/1.3"
 PAUSE = 1  # seconds between two channels
 REFUSED = "Rumble refuses to answer for now (HTTP 403 or 429)"
 
@@ -29,6 +30,19 @@ NO_VIDEOS = "No videos found"
 NAME = re.compile(r"<h1>(.*?)</h1>")
 PICTURE = re.compile(r'class="channel-header--img"\s+src="([^"]*)"')
 ON_AIR = 2
+
+# The chat's server says every 25 seconds that it is still there.
+SILENT = 60
+# When nobody has written for this long, the stream may be over: Tapedeck then looks whether there is a next one.
+QUIET = 600
+# Rumble's badges, by the names Tapedeck has for them. It has none for those that say how much someone has paid.
+BADGES = {
+    "admin": "moderator",
+    "moderator": "moderator",
+    "recurring_subscription": "subscriber",
+    "locals_supporter": "member",
+    "verified": "verified",
+}
 
 output = threading.Lock()
 
@@ -82,6 +96,7 @@ def state(page, recorded):
             "viewers": stream.get("watching_now"),
             "started_at": int(datetime.fromisoformat(started).timestamp()) if started else None,
             "capture": next(source["url"] for source in stream["videos"] if source["type"] == "hls"),
+            "chat": str(stream["id"]),
         },
     }
 
@@ -190,5 +205,57 @@ def capture():
     return 0 if told.is_set() else code
 
 
+def said(part, people, emotes):
+    """The messages in a part of the chat, as Tapedeck wants to hear them. `people` are the users and channels known so far."""
+    for kind in people:
+        people[kind].update({who["id"]: who for who in part.get(kind, [])})
+    for message in part.get("messages", []):
+        user = people["users"].get(message["user_id"], {})
+        writer = people["channels"].get(str(message.get("channel_id")), user)  # some write as their channel
+        text, rant = message["text"], message.get("rant")
+        yield {
+            "sent_at": datetime.fromisoformat(message["time"]).timestamp(),
+            "user": writer.get("username"),
+            "text": text,
+            "color": user.get("color"),
+            "badges": [BADGES[badge] for badge in user.get("badges", []) if badge in BADGES],
+            "emoji": {word: emotes[word] for word in text.split() if word in emotes},
+            "amount": f"${rant['price_cents'] / 100:.2f}" if rant else None,
+        }
+
+
+def written(room):
+    """What is written in a chat, as it comes: its latest messages first, which Tapedeck sorts out if it has them."""
+    about = json.loads(fetch(f"{RUMBLE}/service.php?{urllib.parse.urlencode({'name': 'emote.list', 'chat_id': room, 'api': 7})}"))
+    emotes = {f":{emote['name']}:": emote["file"] for pack in about["data"]["items"] for emote in pack["emotes"]}
+    address = f"{about['user']['chat']['endpoint']}/chat/{room}/stream"
+    people = {"users": {}, "channels": {}}
+    heard = time.monotonic()
+    with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": AGENT}), timeout=SILENT) as events:
+        for line in events:
+            event = json.loads(line.removeprefix(b"data:")) if line.startswith(b"data:") else {}
+            if event.get("type") in ("init", "messages"):
+                heard = time.monotonic()
+                yield from said(event["data"], people, emotes)
+            elif time.monotonic() - heard > QUIET:
+                return
+
+
+def chat():
+    """Sends what is written in the chat of one stream to Tapedeck, until Tapedeck closes our input."""
+    job = json.loads(sys.stdin.readline())
+
+    def stop_when_told():
+        sys.stdin.read()
+        os._exit(0)  # the server may not say anything for a while
+
+    threading.Thread(target=stop_when_told, daemon=True).start()
+    try:
+        for message in written(job["chat"]):
+            send(message)
+    except OSError as error:
+        return f"The chat broke off: {error}"
+
+
 if __name__ == "__main__":
-    sys.exit(capture() if sys.argv[1:] == ["capture"] else serve())
+    sys.exit({"capture": capture, "chat": chat}.get(sys.argv[1], serve)())
