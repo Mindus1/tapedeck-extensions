@@ -10,7 +10,7 @@ Records the public live streams of [Rumble](https://rumble.com) channels, chat i
 - **Several streams at once:** Tapedeck records one per channel. It stays with the one it is recording, and otherwise takes the newest.
 - **A video's link** works too, from version 1.2.0: it adds the channel the video is from, which then records whatever that channel has live.
 - **The chat** is saved from version 1.3.0 on, with emotes, badges and paid messages ("rants"). A Rumble channel can then also be the simulcast twin of a channel on Twitch, YouTube or Kick, whose recording saves both chats.
-- **The chat**, **the link to a channel's page** (from version 1.1.0) and **the icon** (from 1.2.0) need a Tapedeck newer than 0.2.0.
+- **The chat**, **the link to a channel's page** (from version 1.1.0) and **the icon** (from 1.2.0) need Tapedeck 0.3.0 or newer.
 - **Rumble's terms** forbid automated software without Rumble's written permission. Whether you use this extension is up to you. What you record belongs to its makers.
 
 ## How it works
