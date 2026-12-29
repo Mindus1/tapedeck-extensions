@@ -6,7 +6,7 @@ You can add other catalogs there, too: any GitHub repository or web server can h
 
 | Extension | |
 |---|---|
-| [Rumble](rumble) | Records the public live streams of Rumble's channels |
+| [Rumble](rumble) | Records the public live streams of Rumble's channels with their chat |
 
 ## Adding your extension
 
