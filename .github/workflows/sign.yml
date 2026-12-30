@@ -1,0 +1,87 @@
+# Signs the versions in the catalog that aren't signed yet, as Tapedeck offers no others. The key is in the environment "Signing",
+# which only main can use, and only once a maintainer has approved the run: look first at what the job "What to sign" lists.
+# The signed catalog goes into a branch of its own, and the run's summary has the link that opens its pull request.
+name: Sign
+
+on:
+  push:
+    branches: [main]
+    paths: [catalog.json]
+  workflow_dispatch:
+
+# a newer catalog takes the place of one that waits for its approval
+concurrency:
+  group: sign
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: What to sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unsigned: ${{ steps.list.outputs.unsigned }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          # indented, so that nothing in it is taken for Markdown
+          list=$(jq --raw-output '.extensions[] | .id as $id | .versions[] | select(.signature | not)
+            | "    " + ({id: $id, version, files} | tojson)' catalog.json)
+          [ -n "$list" ] && echo "unsigned=true" >> "$GITHUB_OUTPUT"
+          printf '%s\n\n%s\n' "Not signed yet:" "${list:-    nothing}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  sign:
+    name: Sign
+    needs: look
+    if: needs.look.outputs.unsigned
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: Signing
+    permissions:
+      contents: write # for the branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Mindus1/tapedeck
+          ref: 75fd93456f2526cd5a58c3163aabf8162ac2b83e # v0.4.0
+          path: tapedeck
+          sparse-checkout: docs/examples/catalog
+          persist-credentials: false
+
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          signatures() { jq '[.extensions[] | .id as $id | .versions[] | select(.signature) | [$id, .version, .signature]]' catalog.json; }
+          signatures > "$RUNNER_TEMP/before.json"
+          (umask 077 && printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem")
+          echo y | python3 tapedeck/docs/examples/catalog/publish.py sign "$RUNNER_TEMP/key.pem"
+          rm "$RUNNER_TEMP/key.pem"
+          # a version with a wrong signature is signed again, too, but it wasn't on the list that was approved
+          signatures | jq --exit-status --slurpfile before "$RUNNER_TEMP/before.json" '$before[0] - . == []' > /dev/null || {
+            echo "::error::A signature that was in the catalog is wrong. Look at how it got there."
+            exit 1
+          }
+
+      - name: Put it into a branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: signed-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          # over the API, as GitHub signs the commit then
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" --field ref="refs/heads/$BRANCH" --field sha="$GITHUB_SHA" --silent
+          jq --null-input --arg branch "$BRANCH" --arg sha "$(git rev-parse HEAD:catalog.json)" --rawfile file catalog.json \
+            '{message: "Sign the catalog", branch: $branch, sha: $sha, content: ($file | @base64)}' |
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/catalog.json" --input - --silent
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1&title=feat:+sign+the+catalog"
+          echo "[Open the pull request]($link)" >> "$GITHUB_STEP_SUMMARY"
