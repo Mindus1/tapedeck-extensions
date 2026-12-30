@@ -1,5 +1,6 @@
 {
   "name": "Tapedeck",
+  "key": "ed25519:godSS-Zwfa_jYhoVvi0GUfcO7-ukeCmhu8txGAK17Rk",
   "extensions": [
     {
       "id": "rumble",
@@ -52,7 +53,9 @@
               "sha256": "7683fb7a67184ef6ea6ab508070e4b369d01bc33485bb4855ee7e21486dfb7be"
             }
           },
-          "changes": "The chat is saved with every recording, with emotes, badges and paid messages, and a Rumble channel can be the simulcast twin of one on Twitch, YouTube or Kick. This needs Tapedeck 0.3.0; an older one goes on recording the video alone."
+          "changes": "The chat is saved with every recording, with emotes, badges and paid messages, and a Rumble channel can be the simulcast twin of one on Twitch, YouTube or Kick. This needs Tapedeck 0.3.0; an older one goes on recording the video alone.",
+          "signed": "{\"id\": \"rumble\", \"version\": \"1.3.0\", \"manifest\": {\"api\": 1, \"id\": \"rumble\", \"prefix\": \"rumble\", \"name\": \"Rumble\", \"icon\": {\"path\": \"M14.4528 13.5458c.8064-.6542.9297-1.8381.2756-2.6445a1.8802 1.8802 0 0 0-.2756-.2756 21.2127 21.2127 0 0 0-4.3121-2.776c-1.066-.51-2.256.2-2.4261 1.414a23.5226 23.5226 0 0 0-.14 5.5021c.116 1.23 1.292 1.964 2.372 1.492a19.6285 19.6285 0 0 0 4.5062-2.704v-.008zm6.9322-5.4002c2.0335 2.228 2.0396 5.637.014 7.8723A26.1487 26.1487 0 0 1 8.2946 23.846c-2.6848.6713-5.4168-.914-6.1662-3.5781-1.524-5.2002-1.3-11.0803.17-16.3045.772-2.744 3.3521-4.4661 6.0102-3.832 4.9242 1.174 9.5443 4.196 13.0764 8.0121v.002z\", \"color\": \"#85c742\"}, \"hosts\": [\"rumble.com\"], \"chat\": true, \"qualities\": [\"best\", \"1080p\", \"720p\", \"360p\", \"worst\"], \"about\": {\"en\": \"Records the public live streams of Rumble's channels with their chat, without an account. Add a channel by the link to its page or to one of its videos. Streams for Premium members and those with an age limit aren't recorded.\", \"de\": \"Nimmt die \\u00f6ffentlichen Livestreams der Kan\\u00e4le auf Rumble samt Chat auf, ohne Konto. F\\u00fcge einen Kanal \\u00fcber den Link zu seiner Seite oder zu einem seiner Videos hinzu. Streams f\\u00fcr Premium-Mitglieder und solche mit Altersbeschr\\u00e4nkung werden nicht aufgenommen.\"}, \"held\": {\"premium\": {\"en\": \"For Premium members only\", \"de\": \"Nur f\\u00fcr Premium-Mitglieder\"}, \"age\": {\"en\": \"Age-restricted\", \"de\": \"Mit Altersbeschr\\u00e4nkung\"}}}, \"files\": {\"any\": \"7683fb7a67184ef6ea6ab508070e4b369d01bc33485bb4855ee7e21486dfb7be\"}, \"changes\": \"The chat is saved with every recording, with emotes, badges and paid messages, and a Rumble channel can be the simulcast twin of one on Twitch, YouTube or Kick. This needs Tapedeck 0.3.0; an older one goes on recording the video alone.\"}",
+          "signature": "EOP_23xPiNo3LV-u1oiXdW9v0oX5Vf0jBFF9oTY1qSLjxYRs7Nvm1iw7pr5py7gWNITOklX3D4bjlaSu7aNRDg"
         },
         {
           "version": "1.2.0",
@@ -96,7 +99,9 @@
               "sha256": "8a12a16ec467df18a6c8cf659730b3a03ebba12be531a8ab247ee0d574a261e7"
             }
           },
-          "changes": "You can now add a channel by a link to one of its videos, too. Rumble also has its icon, which needs a Tapedeck newer than 0.2.0: update Tapedeck first, then this extension."
+          "changes": "You can now add a channel by a link to one of its videos, too. Rumble also has its icon, which needs a Tapedeck newer than 0.2.0: update Tapedeck first, then this extension.",
+          "signed": "{\"id\": \"rumble\", \"version\": \"1.2.0\", \"manifest\": {\"api\": 1, \"id\": \"rumble\", \"prefix\": \"rumble\", \"name\": \"Rumble\", \"icon\": {\"path\": \"M14.4528 13.5458c.8064-.6542.9297-1.8381.2756-2.6445a1.8802 1.8802 0 0 0-.2756-.2756 21.2127 21.2127 0 0 0-4.3121-2.776c-1.066-.51-2.256.2-2.4261 1.414a23.5226 23.5226 0 0 0-.14 5.5021c.116 1.23 1.292 1.964 2.372 1.492a19.6285 19.6285 0 0 0 4.5062-2.704v-.008zm6.9322-5.4002c2.0335 2.228 2.0396 5.637.014 7.8723A26.1487 26.1487 0 0 1 8.2946 23.846c-2.6848.6713-5.4168-.914-6.1662-3.5781-1.524-5.2002-1.3-11.0803.17-16.3045.772-2.744 3.3521-4.4661 6.0102-3.832 4.9242 1.174 9.5443 4.196 13.0764 8.0121v.002z\", \"color\": \"#85c742\"}, \"hosts\": [\"rumble.com\"], \"qualities\": [\"best\", \"1080p\", \"720p\", \"360p\", \"worst\"], \"about\": {\"en\": \"Records the public live streams of Rumble's channels, without an account. Add a channel by the link to its page or to one of its videos. Streams for Premium members and those with an age limit aren't recorded.\", \"de\": \"Nimmt die \\u00f6ffentlichen Livestreams der Kan\\u00e4le auf Rumble auf, ohne Konto. F\\u00fcge einen Kanal \\u00fcber den Link zu seiner Seite oder zu einem seiner Videos hinzu. Streams f\\u00fcr Premium-Mitglieder und solche mit Altersbeschr\\u00e4nkung werden nicht aufgenommen.\"}, \"held\": {\"premium\": {\"en\": \"For Premium members only\", \"de\": \"Nur f\\u00fcr Premium-Mitglieder\"}, \"age\": {\"en\": \"Age-restricted\", \"de\": \"Mit Altersbeschr\\u00e4nkung\"}}}, \"files\": {\"any\": \"8a12a16ec467df18a6c8cf659730b3a03ebba12be531a8ab247ee0d574a261e7\"}, \"changes\": \"You can now add a channel by a link to one of its videos, too. Rumble also has its icon, which needs a Tapedeck newer than 0.2.0: update Tapedeck first, then this extension.\"}",
+          "signature": "Q4QkOv4muSXdac_T3ajZaBtpJyeZjh-SuCan81nDWQEEO6rm5qXW5i6sMGVJsZJb2PohcBj_X0SeOg70qRAqAA"
         },
         {
           "version": "1.1.0",
@@ -136,7 +141,9 @@
               "sha256": "7827b6442013ace5ba8fbae7c1044275aec71c62700f53dfbbd11d3f051cf1df"
             }
           },
-          "changes": "Channels link to their pages on Rumble. This needs a Tapedeck newer than 0.2.0; everything else works as before."
+          "changes": "Channels link to their pages on Rumble. This needs a Tapedeck newer than 0.2.0; everything else works as before.",
+          "signed": "{\"id\": \"rumble\", \"version\": \"1.1.0\", \"manifest\": {\"api\": 1, \"id\": \"rumble\", \"prefix\": \"rumble\", \"name\": \"Rumble\", \"hosts\": [\"rumble.com\"], \"qualities\": [\"best\", \"1080p\", \"720p\", \"360p\", \"worst\"], \"about\": {\"en\": \"Records the public live streams of Rumble's channels, without an account. Add a channel by the link to its page. Streams for Premium members and those with an age limit aren't recorded.\", \"de\": \"Nimmt die \\u00f6ffentlichen Livestreams der Kan\\u00e4le auf Rumble auf, ohne Konto. F\\u00fcge einen Kanal \\u00fcber den Link zu seiner Seite hinzu. Streams f\\u00fcr Premium-Mitglieder und solche mit Altersbeschr\\u00e4nkung werden nicht aufgenommen.\"}, \"held\": {\"premium\": {\"en\": \"For Premium members only\", \"de\": \"Nur f\\u00fcr Premium-Mitglieder\"}, \"age\": {\"en\": \"Age-restricted\", \"de\": \"Mit Altersbeschr\\u00e4nkung\"}}}, \"files\": {\"any\": \"7827b6442013ace5ba8fbae7c1044275aec71c62700f53dfbbd11d3f051cf1df\"}, \"changes\": \"Channels link to their pages on Rumble. This needs a Tapedeck newer than 0.2.0; everything else works as before.\"}",
+          "signature": "YfC00sbXysA9WmJm78D_GHFTY9CXb11EQuLd1ZRefJznhHJx8giXgg8uUCL9pPvYJNCB2HiOAjgXs-zYAWxTAw"
         },
         {
           "version": "1.0.0",
@@ -176,7 +183,9 @@
               "sha256": "aea69248d78bb2e866dbcd276fed27c9e1561229730e7d14f0a32132cadf4458"
             }
           },
-          "changes": "The first version."
+          "changes": "The first version.",
+          "signed": "{\"id\": \"rumble\", \"version\": \"1.0.0\", \"manifest\": {\"api\": 1, \"id\": \"rumble\", \"prefix\": \"rumble\", \"name\": \"Rumble\", \"hosts\": [\"rumble.com\"], \"qualities\": [\"best\", \"1080p\", \"720p\", \"360p\", \"worst\"], \"about\": {\"en\": \"Records the public live streams of Rumble's channels, without an account. Add a channel by the link to its page. Streams for Premium members and those with an age limit aren't recorded.\", \"de\": \"Nimmt die \\u00f6ffentlichen Livestreams der Kan\\u00e4le auf Rumble auf, ohne Konto. F\\u00fcge einen Kanal \\u00fcber den Link zu seiner Seite hinzu. Streams f\\u00fcr Premium-Mitglieder und solche mit Altersbeschr\\u00e4nkung werden nicht aufgenommen.\"}, \"held\": {\"premium\": {\"en\": \"For Premium members only\", \"de\": \"Nur f\\u00fcr Premium-Mitglieder\"}, \"age\": {\"en\": \"Age-restricted\", \"de\": \"Mit Altersbeschr\\u00e4nkung\"}}}, \"files\": {\"any\": \"aea69248d78bb2e866dbcd276fed27c9e1561229730e7d14f0a32132cadf4458\"}, \"changes\": \"The first version.\"}",
+          "signature": "Z2DzgthAdo2auHrw1MG1WFVuhPV1dSMZQLoZCQESzgiRJQbKueSfUrFZRXuZ6Ngyw5WyEYhp2dgst3NM3_mBBA"
         }
       ]
     }
