@@ -1,6 +1,6 @@
 # Signs the versions in the catalog that aren't signed yet, as Tapedeck offers no others. The key is in the environment "Signing",
 # which only main can use, and only once a maintainer has approved the run: look first at what the job "What to sign" lists.
-# The signed catalog goes into a branch of its own, and the run's summary has the link that opens its pull request.
+# The signed catalog then comes as a pull request.
 name: Sign
 
 on:
@@ -45,6 +45,8 @@ jobs:
     environment: Signing
     permissions:
       contents: write # for the branch
+      pull-requests: write
+      actions: write # to start the check
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,7 +75,7 @@ jobs:
             exit 1
           }
 
-      - name: Put it into a branch
+      - name: Open a pull request
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: signed-${{ github.run_id }}-${{ github.run_attempt }}
@@ -83,5 +85,7 @@ jobs:
           jq --null-input --arg branch "$BRANCH" --arg sha "$(git rev-parse HEAD:catalog.json)" --rawfile file catalog.json \
             '{message: "Sign the catalog", branch: $branch, sha: $sha, content: ($file | @base64)}' |
             gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/catalog.json" --input - --silent
-          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1&title=feat:+sign+the+catalog"
-          echo "[Open the pull request]($link)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "feat: sign what is new in the catalog" \
+            --body "From this approved run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          # GitHub holds back the checks of a pull request that a workflow opened, but not one that is started like this
+          gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"

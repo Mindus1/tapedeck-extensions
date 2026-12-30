@@ -36,6 +36,6 @@ python3 rumble/test_program.py     # against a stand-in for Rumble
 (echo '{"channel": "rtnews", "chat": "186945454"}'; sleep 30) | python3 rumble/program chat
 ```
 
-**A new version:** once it is merged, tag it (`rumble-1.4.0`) and add it to [`catalog.json`](../catalog.json) with the program's address at that tag (`…/refs/tags/rumble-1.4.0/rumble/program`) and its SHA-256. After that merge, [Sign](../.github/workflows/sign.yml) waits under *Actions* for a maintainer's approval. Look at what it lists, approve it, and open the pull request that its summary links to. Once that is merged, too, Tapedeck offers the version.
+**A new version:** once it is merged, tag it (`rumble-1.4.0`) and add it to [`catalog.json`](../catalog.json) with the program's address at that tag (`…/refs/tags/rumble-1.4.0/rumble/program`) and its SHA-256. After that merge, [Sign](../.github/workflows/sign.yml) waits under *Actions* for a maintainer's approval. Look at what it lists, approve it, and merge the pull request it opens. Tapedeck then offers the version.
 
 If something doesn't work, [open an issue](https://github.com/Mindus1/tapedeck-extensions/issues). The `error` of a channel that can't be checked is in Tapedeck's log at the level *debug*.
