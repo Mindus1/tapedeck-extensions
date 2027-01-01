@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rumble for Tapedeck. https://github.com/Mindus1/tapedeck/blob/main/docs/extensions.md explains every message.
+"""Rumble for Tapedeck. https://github.com/ferrichrome/tapedeck/blob/main/docs/extensions.md explains every message.
 
 What it needs is on the "Live" tab of a channel's page, where Rumble has its videos as JSON. A video's pasted link takes
 another address, which tells whose video it is, and the chat has a server of its own. A channel at rumble.com/c/RTNews is
