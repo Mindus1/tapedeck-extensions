@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Mindus1/tapedeck
+          repository: ferrichrome/tapedeck
           ref: 75fd93456f2526cd5a58c3163aabf8162ac2b83e # v0.4.0
           path: tapedeck
           sparse-checkout: docs/examples/catalog
