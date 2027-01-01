@@ -8,7 +8,7 @@
         "en": "Records the public live streams of Rumble's channels with their chat.",
         "de": "Nimmt die öffentlichen Livestreams der Kanäle auf Rumble samt Chat auf."
       },
-      "homepage": "https://github.com/Mindus1/tapedeck-extensions/tree/main/rumble",
+      "homepage": "https://github.com/ferrichrome/tapedeck-extensions/tree/main/rumble",
       "versions": [
         {
           "version": "1.3.0",
@@ -49,7 +49,7 @@
           },
           "files": {
             "any": {
-              "url": "https://raw.githubusercontent.com/Mindus1/tapedeck-extensions/refs/tags/rumble-1.3.0/rumble/program",
+              "url": "https://raw.githubusercontent.com/ferrichrome/tapedeck-extensions/refs/tags/rumble-1.3.0/rumble/program",
               "sha256": "7683fb7a67184ef6ea6ab508070e4b369d01bc33485bb4855ee7e21486dfb7be"
             }
           },
@@ -95,7 +95,7 @@
           },
           "files": {
             "any": {
-              "url": "https://raw.githubusercontent.com/Mindus1/tapedeck-extensions/refs/tags/rumble-1.2.0/rumble/program",
+              "url": "https://raw.githubusercontent.com/ferrichrome/tapedeck-extensions/refs/tags/rumble-1.2.0/rumble/program",
               "sha256": "8a12a16ec467df18a6c8cf659730b3a03ebba12be531a8ab247ee0d574a261e7"
             }
           },
@@ -137,7 +137,7 @@
           },
           "files": {
             "any": {
-              "url": "https://raw.githubusercontent.com/Mindus1/tapedeck-extensions/refs/tags/rumble-1.1.0/rumble/program",
+              "url": "https://raw.githubusercontent.com/ferrichrome/tapedeck-extensions/refs/tags/rumble-1.1.0/rumble/program",
               "sha256": "7827b6442013ace5ba8fbae7c1044275aec71c62700f53dfbbd11d3f051cf1df"
             }
           },
@@ -179,7 +179,7 @@
           },
           "files": {
             "any": {
-              "url": "https://raw.githubusercontent.com/Mindus1/tapedeck-extensions/refs/tags/rumble-1.0.0/rumble/program",
+              "url": "https://raw.githubusercontent.com/ferrichrome/tapedeck-extensions/refs/tags/rumble-1.0.0/rumble/program",
               "sha256": "aea69248d78bb2e866dbcd276fed27c9e1561229730e7d14f0a32132cadf4458"
             }
           },

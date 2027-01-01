@@ -38,4 +38,4 @@ python3 rumble/test_program.py     # against a stand-in for Rumble
 
 **A new version:** once it is merged, tag it (`rumble-1.4.0`) and add it to [`catalog.json`](../catalog.json) with the program's address at that tag (`…/refs/tags/rumble-1.4.0/rumble/program`) and its SHA-256. After that merge, [Sign](../.github/workflows/sign.yml) waits under *Actions* for a maintainer's approval. Look at what it lists, approve it, and merge the pull request it opens. Tapedeck then offers the version.
 
-If something doesn't work, [open an issue](https://github.com/Mindus1/tapedeck-extensions/issues). The `error` of a channel that can't be checked is in Tapedeck's log at the level *debug*.
+If something doesn't work, [open an issue](https://github.com/ferrichrome/tapedeck-extensions/issues). The `error` of a channel that can't be checked is in Tapedeck's log at the level *debug*.
