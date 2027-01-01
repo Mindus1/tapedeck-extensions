@@ -1,6 +1,6 @@
 # Rumble for Tapedeck
 
-Records the public live streams of [Rumble](https://rumble.com) channels, chat included, with [Tapedeck](https://github.com/Mindus1/tapedeck). It needs no account and has no settings.
+Records the public live streams of [Rumble](https://rumble.com) channels, chat included, with [Tapedeck](https://github.com/ferrichrome/tapedeck). It needs no account and has no settings.
 
 **Install:** open *Settings › Extensions* in Tapedeck and install **Rumble**. Then press <kbd>Ctrl</kbd>+<kbd>K</kbd>, paste a channel's link, such as `https://rumble.com/c/…` or `https://rumble.com/user/…`, and record it.
 
@@ -15,7 +15,7 @@ Records the public live streams of [Rumble](https://rumble.com) channels, chat i
 
 ## How it works
 
-The extension is one Python file without dependencies, [`program`](program), and a [`manifest.json`](manifest.json). It is meant to be read: [Write an extension](https://github.com/Mindus1/tapedeck/blob/main/docs/extensions.md) explains the messages, and this is what they look like for a real service.
+The extension is one Python file without dependencies, [`program`](program), and a [`manifest.json`](manifest.json). It is meant to be read: [Write an extension](https://github.com/ferrichrome/tapedeck/blob/main/docs/extensions.md) explains the messages, and this is what they look like for a real service.
 
 **Checking.** Once per check it opens each channel's "Live" tab, one after the other with a second in between, and reads the JSON that Rumble puts into the page. If Rumble refuses, it stops asking until the next check. If a page can't be read, the channel is `unknown`, never `offline`, so a change on Rumble's side ends no recording.
 
